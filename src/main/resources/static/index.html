@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinWallet — Smart Digital Wallet & Financial Simulation</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<div class="disclaimer-banner" role="banner">
+    <span class="disclaimer-dot"></span>
+    <span>FinWallet Simulation Environment – All balances and transactions are simulated. No real money is involved.</span>
+</div>
+
+<!-- AUTH SCREEN -->
+<section id="auth-screen" class="auth-screen">
+    <div class="auth-container">
+        <div class="auth-brand-panel">
+            <div class="brand-logo">
+                <div class="logo-mark">₹</div>
+                <div>
+                    <h1>FinWallet</h1>
+                    <p>Smart Digital Wallet &amp; Micro-Savings</p>
+                </div>
+            </div>
+            <p class="auth-tagline">
+                Experience atomic double-entry ledgers, automatic spare-change round-ups, internal QR payments,
+                smart budgeting, and live SSE event streaming.
+            </p>
+            <div class="demo-accounts-box">
+                <h3>Quick Demo Sign-In (Simulated Accounts)</h3>
+                <div id="demo-accounts-list" class="demo-accounts-grid">
+                    <p class="muted">Loading simulated accounts...</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="auth-form-panel card">
+            <div class="tabs">
+                <button type="button" class="tab-btn active" data-auth-tab="login">Sign In</button>
+                <button type="button" class="tab-btn" data-auth-tab="register">Create Account</button>
+            </div>
+
+            <form id="login-form" class="auth-form">
+                <div class="form-group">
+                    <label for="login-email">Email Address</label>
+                    <input type="email" id="login-email" required placeholder="aarav@finwallet.demo">
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" required placeholder="Enter password">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Sign In to FinWallet</button>
+            </form>
+
+            <form id="register-form" class="auth-form hidden">
+                <div class="form-group">
+                    <label for="reg-name">Full Name</label>
+                    <input type="text" id="reg-name" required minlength="2" placeholder="e.g., Kavya Mehta">
+                </div>
+                <div class="form-group">
+                    <label for="reg-email">Email Address</label>
+                    <input type="email" id="reg-email" required placeholder="kavya@finwallet.demo">
+                </div>
+                <div class="form-group">
+                    <label for="reg-phone">Phone (Optional)</label>
+                    <input type="text" id="reg-phone" placeholder="+91-9876543210">
+                </div>
+                <div class="form-group">
+                    <label for="reg-password">Password</label>
+                    <input type="password" id="reg-password" required minlength="6" placeholder="Min 6 characters">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Register &amp; Auto-Create Wallets</button>
+            </form>
+
+            <div id="auth-message" class="alert hidden"></div>
+        </div>
+    </div>
+</section>
+
+<!-- MAIN DASHBOARD SHELL -->
+<div id="app-shell" class="app-shell hidden">
+    <aside id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-mark small">₹</div>
+            <div>
+                <div class="sidebar-title">FinWallet</div>
+                <div class="sidebar-sub">Demo FinTech Core</div>
+            </div>
+            <button id="close-sidebar-btn" class="icon-btn mobile-only" type="button" aria-label="Close navigation">✕</button>
+        </div>
+        <nav class="nav-menu" id="nav-menu">
+            <button class="nav-item active" data-section="overview">Overview</button>
+            <button class="nav-item" data-section="wallets">My Wallets</button>
+            <button class="nav-item" data-section="send-money">Send Money</button>
+            <button class="nav-item" data-section="merchants">Merchant &amp; QR Pay</button>
+            <button class="nav-item" data-section="transactions">Transaction History</button>
+            <button class="nav-item" data-section="smart-savings">Smart Savings</button>
+            <button class="nav-item" data-section="goals">Savings Goals</button>
+            <button class="nav-item" data-section="recurring">Recurring Bills</button>
+            <button class="nav-item" data-section="budgets">Budgets</button>
+            <button class="nav-item" data-section="analytics">Analytics</button>
+            <button class="nav-item" data-section="notifications">
+                Notifications <span id="nav-unread-badge" class="badge hidden">0</span>
+            </button>
+            <button class="nav-item" data-section="profile">Profile</button>
+            <button class="nav-item admin-only hidden" data-section="admin">Admin &amp; Demo Control</button>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="sse-pill" id="sse-status-pill">
+                <span class="sse-dot"></span>
+                <span id="sse-status-text">Connecting SSE...</span>
+            </div>
+            <button id="logout-btn" class="btn btn-outline btn-block" type="button">Sign Out</button>
+        </div>
+    </aside>
+
+    <main class="main-area">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button id="open-sidebar-btn" class="icon-btn mobile-only" type="button" aria-label="Open navigation">☰</button>
+                <div>
+                    <h2 id="page-title">Overview</h2>
+                    <span class="muted small-text" id="topbar-user-info">Loading profile...</span>
+                </div>
+            </div>
+            <div class="topbar-right">
+                <div class="quick-balance-chip">
+                    <span class="chip-label">MAIN</span>
+                    <strong id="topbar-main-balance">₹0.00</strong>
+                </div>
+                <div class="quick-balance-chip savings">
+                    <span class="chip-label">SAVINGS</span>
+                    <strong id="topbar-savings-balance">₹0.00</strong>
+                </div>
+                <button type="button" class="btn btn-ghost" id="topbar-notif-btn">
+                    Alerts <span id="topbar-unread-count" class="badge">0</span>
+                </button>
+            </div>
+        </header>
+
+        <div id="global-toast-area" class="toast-area"></div>
+
+        <div class="content-viewport">
+            <!-- SECTION: OVERVIEW -->
+            <section id="sec-overview" class="page-section active">
+                <div class="grid-3">
+                    <div class="card wallet-hero main-wallet">
+                        <div class="card-label">MAIN WALLET</div>
+                        <div class="hero-amount" id="ov-main-balance">₹0.00</div>
+                        <div class="muted small-text" id="ov-main-number">-</div>
+                        <div class="btn-row mt-12">
+                            <button class="btn btn-light btn-sm" data-goto="wallets">Top Up / Withdraw</button>
+                            <button class="btn btn-light btn-sm" data-goto="send-money">Send Money</button>
+                        </div>
+                    </div>
+                    <div class="card wallet-hero savings-wallet">
+                        <div class="card-label">SAVINGS WALLET</div>
+                        <div class="hero-amount" id="ov-savings-balance">₹0.00</div>
+                        <div class="muted small-text" id="ov-savings-number">-</div>
+                        <div class="btn-row mt-12">
+                            <button class="btn btn-light btn-sm" data-goto="smart-savings">Round-Up Rules</button>
+                            <button class="btn btn-light btn-sm" data-goto="goals">Goals</button>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-label">SMART MICRO-SAVINGS</div>
+                        <div class="hero-amount dark" id="ov-auto-saved">₹0.00</div>
+                        <div class="muted small-text" id="ov-roundup-rule">Round-up: Active</div>
+                        <div class="btn-row mt-12">
+                            <button class="btn btn-primary btn-sm" data-goto="merchants">Pay Merchant (Demo ₹143)</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2 mt-20">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Live SSE Event Stream</h3>
+                            <span class="tag tag-success">Real-Time Push</span>
+                        </div>
+                        <div id="live-sse-feed" class="sse-feed-list">
+                            <p class="muted">Listening for live wallet, savings, and transaction events...</p>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Savings Goals Progress</h3>
+                            <button class="btn btn-ghost btn-sm" data-goto="goals">Manage</button>
+                        </div>
+                        <div id="ov-goals-list" class="stack-list"></div>
+                    </div>
+                </div>
+
+                <div class="card mt-20">
+                    <div class="card-header">
+                        <h3>Recent Transactions</h3>
+                        <button class="btn btn-ghost btn-sm" data-goto="transactions">View All</button>
+                    </div>
+                    <div id="ov-recent-txns" class="table-wrap"></div>
+                </div>
+            </section>
+
+            <!-- SECTION: WALLETS -->
+            <section id="sec-wallets" class="page-section">
+                <div id="wallets-cards-grid" class="grid-2"></div>
+                <div class="grid-2 mt-20">
+                    <div class="card">
+                        <h3>Simulated Bank Top-Up</h3>
+                        <form id="topup-form" class="mt-12">
+                            <div class="form-group">
+                                <label for="topup-amount">Amount (INR)</label>
+                                <input type="number" step="0.01" min="1" id="topup-amount" value="2000" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="topup-desc">Description</label>
+                                <input type="text" id="topup-desc" placeholder="Simulated bank transfer top-up">
+                            </div>
+                            <button type="submit" class="btn btn-primary">Add Simulated Funds</button>
+                        </form>
+                    </div>
+                    <div class="card">
+                        <h3>Simulated Bank Withdrawal</h3>
+                        <form id="withdraw-form" class="mt-12">
+                            <div class="form-group">
+                                <label for="withdraw-amount">Amount (INR)</label>
+                                <input type="number" step="0.01" min="1" id="withdraw-amount" value="500" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="withdraw-desc">Description</label>
+                                <input type="text" id="withdraw-desc" placeholder="Simulated bank payout">
+                            </div>
+                            <button type="submit" class="btn btn-outline">Withdraw Funds</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: SEND MONEY -->
+            <section id="sec-send-money" class="page-section">
+                <div class="grid-2">
+                    <div class="card">
+                        <h3>Peer-to-Peer Wallet Transfer</h3>
+                        <form id="transfer-form" class="mt-12">
+                            <div class="form-group">
+                                <label for="transfer-email">Recipient Email</label>
+                                <div class="input-with-btn">
+                                    <input type="email" id="transfer-email" required placeholder="priya@finwallet.demo">
+                                    <button type="button" id="lookup-recipient-btn" class="btn btn-outline btn-sm">Verify</button>
+                                </div>
+                                <small id="recipient-lookup-result" class="muted"></small>
+                            </div>
+                            <div class="form-group">
+                                <label for="transfer-amount">Amount (INR)</label>
+                                <input type="number" step="0.01" min="1" id="transfer-amount" value="250" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="transfer-category">Category</label>
+                                <select id="transfer-category">
+                                    <option value="OTHER">OTHER</option>
+                                    <option value="FOOD">FOOD</option>
+                                    <option value="SHOPPING">SHOPPING</option>
+                                    <option value="TRAVEL">TRAVEL</option>
+                                    <option value="BILLS">BILLS</option>
+                                    <option value="ENTERTAINMENT">ENTERTAINMENT</option>
+                                    <option value="EDUCATION">EDUCATION</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="transfer-desc">Description</label>
+                                <input type="text" id="transfer-desc" placeholder="Dinner split / project share">
+                            </div>
+                            <label class="checkbox-row">
+                                <input type="checkbox" id="transfer-async">
+                                <span>Simulate Async Settlement (PENDING → SUCCESS over SSE in 2s)</span>
+                            </label>
+                            <button type="submit" class="btn btn-primary mt-12">Send Simulated Money</button>
+                        </form>
+                    </div>
+                    <div class="card">
+                        <h3>Transfer Integrity Guarantees</h3>
+                        <ul class="feature-list mt-12">
+                            <li><strong>Ordered Pessimistic Locking:</strong> Prevents deadlocks and negative balances during concurrent transfers.</li>
+                            <li><strong>Double-Entry Ledger:</strong> Every rupee debited from sender matches rupee credited to receiver.</li>
+                            <li><strong>Idempotency Protection:</strong> Duplicate client submissions are safely deduplicated.</li>
+                            <li><strong>Real-Time SSE Alerts:</strong> Both sender and recipient receive live balance &amp; alert updates.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: MERCHANTS & QR -->
+            <section id="sec-merchants" class="page-section">
+                <div class="grid-2">
+                    <div class="card">
+                        <h3>Direct Merchant Payment (with Smart Round-Up)</h3>
+                        <form id="merchant-pay-form" class="mt-12">
+                            <div class="form-group">
+                                <label for="mp-merchant">Select Demo Merchant</label>
+                                <select id="mp-merchant"></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="mp-amount">Payment Amount (INR) — try ₹143</label>
+                                <input type="number" step="0.01" min="1" id="mp-amount" value="143" required>
+                            </div>
+                            <div class="roundup-preview" id="mp-roundup-preview">
+                                Smart Round-Up Preview: Calculating...
+                            </div>
+                            <div class="form-group mt-12">
+                                <label for="mp-desc">Note</label>
+                                <input type="text" id="mp-desc" placeholder="Coffee & snack">
+                            </div>
+                            <label class="checkbox-row">
+                                <input type="checkbox" id="mp-roundup" checked>
+                                <span>Apply Automatic Smart Round-Up Savings</span>
+                            </label>
+                            <label class="checkbox-row">
+                                <input type="checkbox" id="mp-fail">
+                                <span>Simulate Payment Failure (Demo)</span>
+                            </label>
+                            <button type="submit" class="btn btn-primary mt-12">Pay Merchant Now</button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <h3>Internal QR Payment Simulation</h3>
+                        <form id="qr-generate-form" class="mt-12">
+                            <div class="grid-2-compact">
+                                <div class="form-group">
+                                    <label for="qr-merchant">Merchant</label>
+                                    <select id="qr-merchant"></select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="qr-amount">Amount (INR)</label>
+                                    <input type="number" step="0.01" min="1" id="qr-amount" value="143" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-outline">Generate Demo QR Code</button>
+                        </form>
+
+                        <div id="qr-display-box" class="qr-box hidden mt-12">
+                            <div id="qr-svg-container" class="qr-svg-wrap"></div>
+                            <div class="qr-meta">
+                                <div class="small-text muted">Reference</div>
+                                <code id="qr-ref-display"></code>
+                                <div id="qr-details-display" class="small-text mt-8"></div>
+                                <div class="btn-row mt-12">
+                                    <button type="button" id="qr-pay-btn" class="btn btn-primary btn-sm">Scan &amp; Pay QR</button>
+                                    <button type="button" id="qr-fail-btn" class="btn btn-danger btn-sm">Simulate QR Failure</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="divider"></div>
+                        <form id="qr-lookup-form" class="input-with-btn">
+                            <input type="text" id="qr-lookup-input" placeholder="Enter FINWALLET-QR-... reference">
+                            <button type="submit" class="btn btn-outline btn-sm">Lookup QR</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card mt-20">
+                    <h3>Demo Merchant Directory</h3>
+                    <div id="merchants-grid" class="grid-3 mt-12"></div>
+                </div>
+            </section>
+
+            <!-- SECTION: TRANSACTIONS -->
+            <section id="sec-transactions" class="page-section">
+                <div class="card">
+                    <div class="card-header wrap">
+                        <h3>Transaction History</h3>
+                        <div class="filters-row">
+                            <select id="tx-filter-type">
+                                <option value="">All Types</option>
+                                <option value="TOP_UP">TOP_UP</option>
+                                <option value="WITHDRAWAL">WITHDRAWAL</option>
+                                <option value="TRANSFER">TRANSFER</option>
+                                <option value="MERCHANT_PAYMENT">MERCHANT_PAYMENT</option>
+                                <option value="QR_PAYMENT">QR_PAYMENT</option>
+                                <option value="BILL_PAYMENT">BILL_PAYMENT</option>
+                                <option value="SAVINGS_DEPOSIT">SAVINGS_DEPOSIT</option>
+                                <option value="SAVINGS_WITHDRAWAL">SAVINGS_WITHDRAWAL</option>
+                                <option value="CASHBACK">CASHBACK</option>
+                                <option value="SALARY_CREDIT">SALARY_CREDIT</option>
+                            </select>
+                            <select id="tx-filter-status">
+                                <option value="">All Statuses</option>
+                                <option value="SUCCESS">SUCCESS</option>
+                                <option value="PENDING">PENDING</option>
+                                <option value="FAILED">FAILED</option>
+                            </select>
+                            <select id="tx-filter-category">
+                                <option value="">All Categories</option>
+                                <option value="FOOD">FOOD</option>
+                                <option value="SHOPPING">SHOPPING</option>
+                                <option value="TRAVEL">TRAVEL</option>
+                                <option value="BILLS">BILLS</option>
+                                <option value="ENTERTAINMENT">ENTERTAINMENT</option>
+                                <option value="EDUCATION">EDUCATION</option>
+                                <option value="OTHER">OTHER</option>
+                            </select>
+                            <button type="button" id="tx-apply-filters" class="btn btn-outline btn-sm">Filter</button>
+                        </div>
+                    </div>
+                    <div id="transactions-table-wrap" class="table-wrap mt-12"></div>
+                </div>
+            </section>
+
+            <!-- SECTION: SMART SAVINGS -->
+            <section id="sec-smart-savings" class="page-section">
+                <div class="grid-2">
+                    <div class="card">
+                        <h3>Smart Round-Up &amp; Auto-Save Configuration</h3>
+                        <form id="savings-rule-form" class="mt-12">
+                            <label class="checkbox-row">
+                                <input type="checkbox" id="sr-roundup-enabled">
+                                <span>Enable Automatic Round-Up on Purchases &amp; Bills</span>
+                            </label>
+                            <div class="form-group mt-12">
+                                <label for="sr-increment">Round-Up Increment (INR)</label>
+                                <select id="sr-increment">
+                                    <option value="10">₹10 (e.g., ₹143 → ₹150, saves ₹7)</option>
+                                    <option value="20">₹20 (e.g., ₹143 → ₹160, saves ₹17)</option>
+                                    <option value="50">₹50 (e.g., ₹143 → ₹150, saves ₹7)</option>
+                                    <option value="100">₹100 (e.g., ₹143 → ₹200, saves ₹57)</option>
+                                </select>
+                            </div>
+                            <label class="checkbox-row">
+                                <input type="checkbox" id="sr-fixed-enabled">
+                                <span>Enable Fixed Scheduled Micro-Savings</span>
+                            </label>
+                            <div class="grid-2-compact mt-12">
+                                <div class="form-group">
+                                    <label for="sr-fixed-amount">Fixed Amount (INR)</label>
+                                    <input type="number" step="0.01" min="1" id="sr-fixed-amount">
+                                </div>
+                                <div class="form-group">
+                                    <label for="sr-frequency">Frequency</label>
+                                    <select id="sr-frequency">
+                                        <option value="DAILY">DAILY</option>
+                                        <option value="WEEKLY">WEEKLY</option>
+                                        <option value="MONTHLY">MONTHLY</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="btn-row">
+                                <button type="submit" class="btn btn-primary">Save Rules</button>
+                                <button type="button" id="run-scheduled-savings-btn" class="btn btn-outline">Run Scheduled Save Now</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <h3>Manual Savings Transfers</h3>
+                        <div class="stat-row mt-12">
+                            <span>SAVINGS Balance:</span>
+                            <strong id="sr-savings-balance">₹0.00</strong>
+                        </div>
+                        <div class="stat-row">
+                            <span>Total Auto-Saved:</span>
+                            <strong id="sr-total-autosaved">₹0.00</strong>
+                        </div>
+                        <form id="savings-deposit-form" class="mt-12">
+                            <div class="form-group">
+                                <label for="sav-dep-amt">Deposit MAIN → SAVINGS (INR)</label>
+                                <div class="input-with-btn">
+                                    <input type="number" step="0.01" min="1" id="sav-dep-amt" value="500" required>
+                                    <button type="submit" class="btn btn-primary btn-sm">Deposit</button>
+                                </div>
+                            </div>
+                        </form>
+                        <form id="savings-withdraw-form" class="mt-12">
+                            <div class="form-group">
+                                <label for="sav-wd-amt">Withdraw SAVINGS → MAIN (INR)</label>
+                                <div class="input-with-btn">
+                                    <input type="number" step="0.01" min="1" id="sav-wd-amt" value="200" required>
+                                    <button type="submit" class="btn btn-outline btn-sm">Withdraw</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: GOALS -->
+            <section id="sec-goals" class="page-section">
+                <div class="grid-2">
+                    <div class="card">
+                        <h3>Create Savings Goal</h3>
+                        <form id="create-goal-form" class="mt-12">
+                            <div class="form-group">
+                                <label for="goal-name">Goal Name</label>
+                                <input type="text" id="goal-name" required placeholder="Laptop / Travel / Emergency Fund">
+                            </div>
+                            <div class="grid-2-compact">
+                                <div class="form-group">
+                                    <label for="goal-category">Category</label>
+                                    <input type="text" id="goal-category" value="Education">
+                                </div>
+                                <div class="form-group">
+                                    <label for="goal-target">Target Amount (INR)</label>
+                                    <input type="number" step="0.01" min="10" id="goal-target" value="20000" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="goal-date">Target Date</label>
+                                <input type="date" id="goal-date">
+                            </div>
+                            <button type="submit" class="btn btn-primary">Create Goal</button>
+                        </form>
+                    </div>
+                    <div class="card">
+                        <h3>Your Savings Goals</h3>
+                        <div id="goals-list" class="stack-list mt-12"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: RECURRING PAYMENTS -->
+            <section id="sec-recurring" class="page-section">
+                <div class="grid-2">
+                    <div class="card">
+                        <h3>Configure Recurring Bill / Subscription</h3>
+                        <form id="recurring-form" class="mt-12">
+                            <div class="form-group">
+                                <label for="rec-title">Schedule Title</label>
+                                <input type="text" id="rec-title" required placeholder="Electricity Bill / Streaming">
+                            </div>
+                            <div class="grid-2-compact">
+                                <div class="form-group">
+                                    <label for="rec-biller">Biller Name</label>
+                                    <input type="text" id="rec-biller" required placeholder="Electricity Provider">
+                                </div>
+                                <div class="form-group">
+                                    <label for="rec-billtype">Bill Type</label>
+                                    <select id="rec-billtype">
+                                        <option value="ELECTRICITY">ELECTRICITY</option>
+                                        <option value="INTERNET">INTERNET</option>
+                                        <option value="MOBILE_RECHARGE">MOBILE_RECHARGE</option>
+                                        <option value="STREAMING_SUBSCRIPTION">STREAMING_SUBSCRIPTION</option>
+                                        <option value="MONTHLY_SUBSCRIPTION">MONTHLY_SUBSCRIPTION</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="grid-2-compact">
+                                <div class="form-group">
+                                    <label for="rec-amount">Amount (INR)</label>
+                                    <input type="number" step="0.01" min="1" id="rec-amount" value="499" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="rec-freq">Frequency</label>
+                                    <select id="rec-freq">
+                                        <option value="MONTHLY">MONTHLY</option>
+                                        <option value="WEEKLY">WEEKLY</option>
+                                        <option value="DAILY">DAILY</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="rec-cat">Category</label>
+                                <select id="rec-cat">
+                                    <option value="BILLS">BILLS</option>
+                                    <option value="ENTERTAINMENT">ENTERTAINMENT</option>
+                                    <option value="EDUCATION">EDUCATION</option>
+                                    <option value="OTHER">OTHER</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Add Recurring Schedule</button>
+                        </form>
+                    </div>
+                    <div class="card">
+                        <h3>Active Recurring Schedules</h3>
+                        <div id="recurring-list" class="stack-list mt-12"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: BUDGETS -->
+            <section id="sec-budgets" class="page-section">
+                <div class="grid-2">
+                    <div class="card">
+                        <h3>Set Monthly Category Budget</h3>
+                        <form id="budget-form" class="mt-12">
+                            <div class="grid-2-compact">
+                                <div class="form-group">
+                                    <label for="bud-cat">Category</label>
+                                    <select id="bud-cat">
+                                        <option value="FOOD">FOOD</option>
+                                        <option value="SHOPPING">SHOPPING</option>
+                                        <option value="TRAVEL">TRAVEL</option>
+                                        <option value="BILLS">BILLS</option>
+                                        <option value="ENTERTAINMENT">ENTERTAINMENT</option>
+                                        <option value="EDUCATION">EDUCATION</option>
+                                        <option value="OTHER">OTHER</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="bud-limit">Monthly Limit (INR)</label>
+                                    <input type="number" step="0.01" min="10" id="bud-limit" value="5000" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="bud-threshold">Alert Threshold (%)</label>
+                                <input type="number" min="10" max="100" id="bud-threshold" value="80" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Save Budget</button>
+                        </form>
+                    </div>
+                    <div class="card">
+                        <h3>Current Month Budget Utilization</h3>
+                        <div id="budgets-list" class="stack-list mt-12"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: ANALYTICS -->
+            <section id="sec-analytics" class="page-section">
+                <div class="grid-4" id="analytics-kpis"></div>
+                <div class="grid-2 mt-20">
+                    <div class="card">
+                        <h3>Category-Wise Spending (INR)</h3>
+                        <canvas id="category-chart" width="460" height="260"></canvas>
+                    </div>
+                    <div class="card">
+                        <h3>7-Day Spend vs Micro-Savings Trend</h3>
+                        <canvas id="trend-chart" width="460" height="260"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION: NOTIFICATIONS -->
+            <section id="sec-notifications" class="page-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Real-Time &amp; Stored Notifications</h3>
+                        <button type="button" id="mark-all-read-btn" class="btn btn-outline btn-sm">Mark All Read</button>
+                    </div>
+                    <div id="notifications-list" class="stack-list mt-12"></div>
+                </div>
+            </section>
+
+            <!-- SECTION: PROFILE -->
+            <section id="sec-profile" class="page-section">
+                <div class="card" style="max-width: 560px;">
+                    <h3>Profile &amp; Account Details</h3>
+                    <form id="profile-form" class="mt-12">
+                        <div class="form-group">
+                            <label for="prof-name">Full Name</label>
+                            <input type="text" id="prof-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="prof-email">Email</label>
+                            <input type="email" id="prof-email" disabled>
+                        </div>
+                        <div class="form-group">
+                            <label for="prof-phone">Phone</label>
+                            <input type="text" id="prof-phone">
+                        </div>
+                        <div class="stat-row">
+                            <span>Role:</span>
+                            <strong id="prof-role">-</strong>
+                        </div>
+                        <div class="stat-row">
+                            <span>Account Status:</span>
+                            <strong id="prof-status">-</strong>
+                        </div>
+                        <button type="submit" class="btn btn-primary mt-12">Update Profile</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- SECTION: ADMIN & DEMO CONTROL CENTER -->
+            <section id="sec-admin" class="page-section">
+                <div class="grid-4" id="admin-kpis"></div>
+
+                <div class="card mt-20">
+                    <div class="card-header">
+                        <h3>Demo Control Center (Admin &amp; Demo Environment Only)</h3>
+                        <span class="tag tag-warn">Simulated Data Controls</span>
+                    </div>
+                    <div class="form-group mt-12" style="max-width: 320px;">
+                        <label for="demo-target-email">Target Demo User Email</label>
+                        <input type="email" id="demo-target-email" value="aarav@finwallet.demo">
+                    </div>
+                    <div class="demo-btn-grid mt-12">
+                        <button type="button" class="btn btn-primary btn-sm" data-demo-action="salary-credit">1. Simulate Salary Credit (₹45,000)</button>
+                        <button type="button" class="btn btn-primary btn-sm" data-demo-action="add-balance">2. Add Mock Balance (₹5,000)</button>
+                        <button type="button" class="btn btn-outline btn-sm" data-demo-action="trigger-payment">3. Trigger ₹143→₹150 Payment</button>
+                        <button type="button" class="btn btn-outline btn-sm" data-demo-action="force-failure">4. Force Failed Transaction</button>
+                        <button type="button" class="btn btn-outline btn-sm" data-demo-action="low-balance-alert">5. Trigger Low-Balance Alert</button>
+                        <button type="button" class="btn btn-outline btn-sm" data-demo-action="merchant-payments">6. Generate Merchant Payments</button>
+                        <button type="button" class="btn btn-outline btn-sm" data-demo-action="simulate-bills">7. Simulate Scheduled Bills</button>
+                        <button type="button" class="btn btn-outline btn-sm" data-demo-action="generate-activity">8. Generate Demo Activity</button>
+                        <button type="button" class="btn btn-danger btn-sm" data-demo-action="reset">9. Reset Demo Data</button>
+                    </div>
+                </div>
+
+                <div class="grid-2 mt-20">
+                    <div class="card">
+                        <h3>Simulated Risk Alerts (Rule-Based Demo Engine)</h3>
+                        <div id="admin-risk-alerts" class="table-wrap mt-12"></div>
+                    </div>
+                    <div class="card">
+                        <h3>Merchant Statistics</h3>
+                        <div id="admin-merchant-stats" class="table-wrap mt-12"></div>
+                    </div>
+                </div>
+
+                <div class="card mt-20">
+                    <h3>Demo Users &amp; All Recent Transactions</h3>
+                    <div id="admin-users-table" class="table-wrap mt-12"></div>
+                    <div id="admin-txns-table" class="table-wrap mt-20"></div>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+
+<!-- RECEIPT & DOUBLE-ENTRY LEDGER MODAL -->
+<div id="receipt-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+        <div class="card-header">
+            <h3>Digital Transaction Receipt &amp; Ledger</h3>
+            <button type="button" id="close-receipt-modal" class="icon-btn">✕</button>
+        </div>
+        <div id="receipt-modal-body" class="mt-12"></div>
+    </div>
+</div>
+
+<script src="/js/charts.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>
+
